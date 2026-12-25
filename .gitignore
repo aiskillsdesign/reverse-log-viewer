@@ -1,3 +1,24 @@
+# Node.js dependencies and TypeScript build output
 node_modules/
 out/
+*.tsbuildinfo
+
+# VS Code extension packages and test downloads
 *.vsix
+.vscode-test/
+.vscode-test-web/
+
+# Test coverage and local logs
+coverage/
+.nyc_output/
+*.log
+npm-debug.log*
+
+# Local environment overrides
+.env
+.env.*
+!.env.example
+
+# OS metadata
+.DS_Store
+Thumbs.db
