@@ -1,0 +1,192 @@
+{
+  "name": "reverse-log-viewer",
+  "version": "1.0.0",
+  "description": "Read logs newest first in VS Code with live updates, ANSI terminal colors, and pretty printing for JSON and JSON Lines.",
+  "main": "./out/extension.js",
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "npm run build && node --test test/log.test.js",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package --no-dependencies --allow-missing-repository"
+  },
+  "keywords": [
+    "log viewer",
+    "reverse log",
+    "tail",
+    "ANSI",
+    "terminal colors",
+    "JSONL",
+    "NDJSON"
+  ],
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/vscode": "^1.95.0",
+    "@vscode/vsce": "^3.9.2",
+    "typescript": "^5.9.3"
+  },
+  "displayName": "Reverse Log Viewer",
+  "publisher": "qtrader",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCustomEditor:reverseLog.viewer"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "reverseLog.open",
+        "title": "Open Reverse Log",
+        "category": "Reverse Log"
+      },
+      {
+        "command": "reverseLog.refresh",
+        "title": "Refresh",
+        "category": "Reverse Log",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "reverseLog.togglePretty",
+        "category": "Reverse Log",
+        "title": "Toggle Pretty JSON",
+        "icon": "$(symbol-structure)"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "reverseLog.open",
+          "when": "resourceScheme == file && !explorerResourceIsFolder",
+          "group": "navigation@20"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "reverseLog.refresh",
+          "when": "resourceScheme == reverse-log || activeCustomEditorId == reverseLog.viewer",
+          "group": "navigation"
+        },
+        {
+          "command": "reverseLog.togglePretty",
+          "when": "resourceScheme == reverse-log || activeCustomEditorId == reverseLog.viewer",
+          "group": "navigation@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "reverseLog.refresh",
+          "when": "resourceScheme == reverse-log || activeCustomEditorId == reverseLog.viewer"
+        }
+      ]
+    },
+    "languages": [
+      {
+        "id": "reverse-jsonl",
+        "aliases": [
+          "Reverse Log JSON Lines"
+        ],
+        "extensions": [
+          ".revjsonl"
+        ]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "reverse-jsonl",
+        "scopeName": "source.reverse-jsonl",
+        "path": "./jsonl.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Reverse Log",
+      "properties": {
+        "reverseLog.extensions": {
+          "type": "array",
+          "default": [
+            "txt",
+            "log",
+            "json",
+            "jsonl",
+            "ndjson"
+          ],
+          "description": "Allowed filename extensions, ignoring case and an optional leading dot.",
+          "scope": "resource",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reverseLog.watch": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically refresh open reverse views when files change.",
+          "scope": "resource"
+        },
+        "reverseLog.intervalMs": {
+          "type": "integer",
+          "default": 1000,
+          "description": "Milliseconds between checks for changes.",
+          "scope": "resource",
+          "minimum": 250,
+          "maximum": 60000
+        },
+        "reverseLog.maxLines": {
+          "type": "integer",
+          "default": 5000,
+          "description": "Maximum number of lines to show from the end.",
+          "scope": "resource",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "reverseLog.ansiColors": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use VS Code terminal colors for standard and bright ANSI foregrounds and render bold text. Disable to inspect escape codes.",
+          "scope": "resource"
+        },
+        "reverseLog.prettyJson": {
+          "type": "boolean",
+          "default": true,
+          "description": "Indent JSON and JSON Lines in reverse views. Complete JSON documents retain their structure.",
+          "scope": "window"
+        },
+        "reverseLog.preserveScrollPosition": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "Keep the current reading position as new records arrive. Off jumps to the newest record."
+        }
+      }
+    },
+    "customEditors": [
+      {
+        "viewType": "reverseLog.viewer",
+        "displayName": "Reverse Log Viewer",
+        "selector": [
+          {
+            "filenamePattern": "*.log"
+          },
+          {
+            "filenamePattern": "*.txt"
+          },
+          {
+            "filenamePattern": "*.json"
+          },
+          {
+            "filenamePattern": "*.jsonl"
+          },
+          {
+            "filenamePattern": "*.ndjson"
+          }
+        ],
+        "priority": "option"
+      }
+    ]
+  },
+  "author": "qtrader"
+}
